@@ -541,3 +541,74 @@ html[data-gate="open"] .fab{display:block}
 
 /* lace needs a positioned parent inside the verse */
 .verse > *{position:relative}
+
+
+/* ===== Ameen garden ===== */
+.ameen-sec{padding:clamp(4rem,12vw,6rem) 1.25rem;text-align:center;background:linear-gradient(180deg,var(--ivory),#fbeeed 60%,var(--ivory))}
+.ameen-sub{font-style:italic;color:var(--soft);max-width:36ch;margin:-.4rem auto 0}
+.ameen-list{display:grid;gap:2.6rem;max-width:560px;margin:3rem auto 0}
+.ameen-card{position:relative;padding:3.2rem 1.4rem 1.8rem;border-radius:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));
+  border:1px solid rgba(185,149,95,.3);box-shadow:0 24px 50px -30px rgba(60,90,70,.4),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:border-color .6s,box-shadow .6s}
+.ameen-card.said{border-color:var(--blush-deep);box-shadow:0 26px 54px -26px rgba(232,163,176,.75),inset 0 1px 0 #fff}
+.ameen-bloom{position:absolute;top:-1.9rem;left:50%;width:3.8rem;height:3.8rem;translate:-50% 0;
+  transform:scale(.3) rotate(-40deg);opacity:.5;filter:grayscale(1) opacity(.7);
+  transition:transform 1s cubic-bezier(.2,.9,.3,1.3),opacity .8s,filter .8s}
+.ameen-card.said .ameen-bloom{transform:scale(1) rotate(0);opacity:1;filter:none}
+.ameen-bloom svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 8px rgba(200,110,130,.3))}
+.ameen-bloom .petal{fill:var(--heart);stroke:rgba(255,255,255,.7);stroke-width:.8}
+.ameen-bloom .petal:nth-child(even){fill:var(--heart-2)}
+.ameen-bloom .core{fill:var(--gold)}
+.ameen-ar{font-family:var(--font-arabic),serif;font-size:clamp(1.4rem,5.6vw,1.85rem);line-height:2.1;max-width:30ch;margin:0 auto .5rem}
+.ameen-tr{font-style:italic;color:var(--soft);font-size:1rem;line-height:1.6;margin-bottom:.5rem}
+.ameen-en{font-size:1.1rem;line-height:1.65;max-width:38ch;margin:0 auto .7rem}
+.ameen-ref{font-size:.74rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:1.3rem}
+.ameen-btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 2rem;
+  border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--forest);cursor:pointer;
+  font-size:.8rem;font-weight:600;letter-spacing:.26em;text-transform:uppercase;
+  transition:background .3s,color .3s,transform .25s}
+.ameen-btn:hover{background:var(--sage);transform:translateY(-2px)}
+.ameen-btn[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--ivory);cursor:default;transform:none}
+.ameen-line{margin:2.4rem auto 0;max-width:38ch;font-style:italic;color:var(--soft);min-height:3.2em}
+
+/* ===== Scratch prayer card ===== */
+.blessing-sec{padding:clamp(3rem,10vw,5rem) 1.25rem;text-align:center}
+.blessing{position:relative;max-width:480px;min-height:360px;margin:1.8rem auto 0;border-radius:28px;overflow:hidden;
+  background:radial-gradient(80% 60% at 50% 0,#fdf3f2,transparent 80%),linear-gradient(180deg,#fff,#fbeeed);
+  border:1px solid rgba(185,149,95,.4);box-shadow:0 30px 60px -34px rgba(60,90,70,.5)}
+.blessing-content{display:grid;gap:.6rem;align-content:center;min-height:360px;padding:2rem 1.5rem 3.6rem}
+.blessing-content .ar{font-family:var(--font-arabic),serif;font-size:clamp(1.4rem,5.6vw,1.85rem);line-height:2.1}
+.blessing-content .tr{font-style:italic;color:var(--soft);font-size:1rem;line-height:1.6}
+.blessing-content .en{font-size:1.1rem;line-height:1.65;max-width:34ch;margin:0 auto}
+.blessing-content .ref{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-top:.4rem}
+.blessing canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity 1.2s ease}
+.blessing.is-done canvas{opacity:0;pointer-events:none}
+.blessing-skip{position:absolute;bottom:.9rem;left:50%;translate:-50% 0;z-index:2;font:inherit;font-size:.68rem;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:rgba(60,45,25,.75);background:rgba(255,255,255,.55);
+  border:1px solid rgba(138,95,67,.35);border-radius:999px;padding:.6rem 1.1rem;min-height:44px;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){
+  .ameen-bloom,.ameen-card,.ameen-btn,.blessing canvas{transition:none}
+}
+/* ===== Date section now follows the verse, so blend the top colour ===== */
+.day{background:linear-gradient(180deg,#f9eceb,#fbeeed 70%,#f7e2e1)}
+
+/* ===== Compact RSVP: one card, one row per person ===== */
+.rs{display:block;max-width:520px;padding:clamp(3rem,9vw,4.5rem) 1.25rem 6rem}
+.rs-head{margin-bottom:1.2rem}
+.rs-box{padding:.2rem 1.2rem;border-radius:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));
+  border:1px solid rgba(185,149,95,.3);box-shadow:0 22px 44px -30px rgba(60,90,70,.45)}
+.rs-list{list-style:none;margin:0;padding:0}
+.rs-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;
+  padding:.9rem 0;border-bottom:1px solid rgba(185,149,95,.25)}
+.rs-row:last-child{border-bottom:0}
+.rs-info{display:grid;flex:1 1 8.5rem;text-align:left;line-height:1.3}
+.rs-row .who{font-weight:500;font-size:1.25rem;letter-spacing:.03em}
+.rs-row .num{font-size:1rem;letter-spacing:.06em;color:var(--soft)}
+.rs-act{display:flex;gap:.5rem;margin:0}
+.rs-act .pill{flex:none;padding:0 .9rem;letter-spacing:.14em;min-height:44px}
+@media (min-width:900px){
+  .rs{display:block;max-width:520px}
+}

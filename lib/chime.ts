@@ -28,3 +28,7 @@ export function chime(freq = 880, dur = 0.95) {
     osc.stop(now + dur + 0.05);
   });
 }
+// a soft three-note chord, played as a gentle arpeggio
+export function chord(freqs: number[] = [523.25, 659.25, 783.99, 1046.5], dur = 1.7, gap = 110) {
+  freqs.forEach((f, i) => setTimeout(() => chime(f, dur), i * gap));
+}

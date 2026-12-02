@@ -10,11 +10,10 @@ import Noor from "@/components/Noor";
 import LaceFrame from "@/components/LaceFrame";
 import Ambience from "@/components/Ambience";
 import FloatingActions from "@/components/FloatingActions";
-import LanternDuas from "@/components/LanternDuas";
+import AmeenGarden from "@/components/AmeenGarden";
 import ScratchCard from "@/components/ScratchCard";
 import { event } from "@/lib/event";
 
-/* ——— sweet extras you can freely edit (anything not in lib/event lives here) ——— */
 const schedule = [
   { time: "1:30 PM", icon: "💐", title: "Guests are welcomed", note: "Roses, ribbon and a warm salaam at the gate" },
   { time: "2:30 PM", icon: "✍️", title: "Nikah ceremony", note: "The moment two hearts say yes, together" },
@@ -80,7 +79,7 @@ export default function Home() {
         <a className="cue line" style={d(7)} href="#day" aria-label="Scroll down">Scroll</a>
       </section>
 
-      {/* 2 · The verse that began it all */}
+      {/* 2 · The verse */}
       <section className="verse">
         <Reveal>
           <span className="verse-mark" aria-hidden>❝</span>
@@ -91,10 +90,7 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* 2b · Lantern duas */}
-      <LanternDuas />
-
-      {/* 3 · The day + countdown */}
+      {/* 3 · The date + countdown */}
       <section className="day" id="day">
         <Reveal>
           <span className="eyebrow">{event.hijri}</span>
@@ -111,7 +107,7 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* 4 · Order of the day */}
+      {/* 4 · How the day will unfold */}
       <section className="agenda" id="schedule">
         <Reveal>
           <span className="eyebrow">How the day will unfold</span>
@@ -135,7 +131,7 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* 5 · Venue */}
+      {/* 5 · Directions */}
       <section className="panel" id="venue">
         <Reveal>
           <Gazebo />
@@ -164,7 +160,7 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* 7 · A word on gifts */}
+      {/* 7 · From our hearts */}
       <section className="gift">
         <Reveal>
           <span className="eyebrow">From our hearts</span>
@@ -176,36 +172,45 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* 7b · Scratch to reveal a blessing */}
+      {/* 8 · Say Ameen */}
+      <AmeenGarden />
+
+      {/* 9 · Scratch to uncover a dua */}
       <ScratchCard>
-        <p className="ar" lang="ar" dir="rtl">وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
-        <p className="en">“And He placed between you affection and mercy.”</p>
-        <p className="ref">Surah Ar-Rūm · 30:21</p>
+        <p className="ar" lang="ar" dir="rtl">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+        <p className="tr">Barakallahu lakuma wa baraka ‘alaikuma wa jama‘a bainakuma fi khair.</p>
+        <p className="en">“May Allah bless you both, shower His blessings upon you, and unite you both in goodness.”</p>
+        <p className="ref">The Prophet’s ﷺ dua for newlyweds · Abu Dawud &amp; at-Tirmidhi</p>
       </ScratchCard>
 
       <LoveDivider />
 
-      {/* 8 · RSVP */}
+      {/* 10 · RSVP (compact) */}
       <section className="rs" id="rsvp">
         <Reveal className="rs-head">
           <span className="eyebrow">Kindly respond</span>
           <h2 className="heading">RSVP</h2>
-          <p className="rs-sub">A quick salaam is all it takes — we can’t wait to celebrate with you.</p>
+          <p className="rs-sub">A quick salaam is all it takes.</p>
         </Reveal>
-        {event.rsvp.map((r) => (
-          <Reveal key={r.phone} className="rs-card">
-            <span className="ava" aria-hidden>{r.name[0]}</span>
-            <b className="who">{r.name}</b>
-            <span className="num">{r.phone}</span>
-            <div className="rs-act">
-              <a className="pill" href={`tel:+${intl(r.phone)}`} aria-label={`Call ${r.name}`}>Call</a>
-              <a className="pill solid" href={wa(r.phone)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${r.name}`}>WhatsApp</a>
-            </div>
-          </Reveal>
-        ))}
+        <Reveal className="rs-box">
+          <ul className="rs-list">
+            {event.rsvp.map((r) => (
+              <li key={r.phone} className="rs-row">
+                <span className="rs-info">
+                  <b className="who">{r.name}</b>
+                  <span className="num">{r.phone}</span>
+                </span>
+                <span className="rs-act">
+                  <a className="pill" href={`tel:+${intl(r.phone)}`} aria-label={`Call ${r.name}`}>Call</a>
+                  <a className="pill solid" href={wa(r.phone)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${r.name}`}>WhatsApp</a>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </section>
 
-      {/* 9 · Farewell */}
+      {/* 11 · Farewell */}
       <footer className="fin">
         <Divider />
         <p>We look forward to celebrating with you.</p>

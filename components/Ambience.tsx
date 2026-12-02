@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const KEY = "waleemah:audio";
-const MAX = 0.32;
+const MAX = 0.5;
 
 function ramp(el: HTMLAudioElement, to: number, ms = 1400) {
   const from = el.volume;
   const t0 = performance.now();
   const tick = (t: number) => {
     const k = Math.min(1, (t - t0) / ms);
-    el.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+    try {
+      el.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+    } catch {}
     if (k < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -18,78 +20,74 @@ function ramp(el: HTMLAudioElement, to: number, ms = 1400) {
 
 export default function Ambience({ src = "/audio/nasheed.mp3" }: { src?: string }) {
   const el = useRef<HTMLAudioElement | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [ready, setReady] = useState(false);
+  const wanted = useRef(true);
+  const [playing, setPlaying] = useState(true);
 
-  /* 1 · restore the saved choice after mount — never during render (SSR) */
-  useEffect(() => {
-    const saved = window.localStorage.getItem(KEY);
-    setPlaying(saved !== "off");
-    setReady(true);
+  const begin = useCallback(() => {
+    const a = el.current;
+    if (!a || !wanted.current || !a.paused) return;
+    a.muted = false;
+    a.volume = 0;
+    a.play()
+      .then(() => ramp(a, MAX))
+      .catch((err) => console.warn("Nasheed could not play:", err));
   }, []);
 
-  /* 2 · unlock the element inside a real gesture */
+  /* restore the saved choice, then start on the guest's first tap */
   useEffect(() => {
-    const a = el.current;
-    if (!a) return;
-    const unlock = () => {
-      a.muted = true;
-      a.play()
-        .then(() => {
-          a.pause();
-          a.currentTime = 0;
-          a.muted = false;
-        })
-        .catch(() => {});
-      window.removeEventListener("pointerdown", unlock);
+    const off = window.localStorage.getItem(KEY) === "off";
+    wanted.current = !off;
+    setPlaying(!off);
+
+    const onTap = (e: Event) => {
+      if ((e.target as HTMLElement | null)?.closest?.(".music")) return; // the music button handles itself
+      begin();
+      cleanup();
     };
-    window.addEventListener("pointerdown", unlock, { once: true });
-    return () => window.removeEventListener("pointerdown", unlock);
-  }, []);
-
-  /* 3 · start only once the gate opens, and honour the saved choice */
-  useEffect(() => {
-    const a = el.current;
-    if (!a || !ready) return;
-
-    const start = () => {
-      if (!playing || !a.paused) return;
-      a.volume = 0;
-      a.play()
-        .then(() => ramp(a, MAX))
-        .catch(() => {});
+    const cleanup = () => {
+      window.removeEventListener("pointerup", onTap);
+      window.removeEventListener("click", onTap);
+      window.removeEventListener("keydown", onTap);
     };
+    window.addEventListener("pointerup", onTap);
+    window.addEventListener("click", onTap);
+    window.addEventListener("keydown", onTap);
 
-    if (document.documentElement.dataset.gate === "open") start();
-
+    // fallback: if the gate opens by any other route, try again
     const mo = new MutationObserver(() => {
-      if (document.documentElement.dataset.gate === "open") start();
+      if (document.documentElement.dataset.gate === "open") begin();
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-gate"] });
-    return () => mo.disconnect();
-  }, [playing, ready]);
+
+    return () => {
+      cleanup();
+      mo.disconnect();
+    };
+  }, [begin]);
 
   const toggle = useCallback(() => {
     const a = el.current;
     if (!a) return;
-    const next = !playing;
+    const next = !wanted.current;
+    wanted.current = next;
     setPlaying(next);
     window.localStorage.setItem(KEY, next ? "on" : "off");
 
     if (next) {
+      a.muted = false;
       a.volume = 0;
       a.play()
         .then(() => ramp(a, MAX, 900))
-        .catch(() => {});
+        .catch((err) => console.warn("Nasheed could not play:", err));
     } else {
       ramp(a, 0, 500);
       window.setTimeout(() => a.pause(), 520);
     }
-  }, [playing]);
+  }, []);
 
   return (
     <>
-      <audio ref={el} src={src} loop preload="none" playsInline aria-hidden />
+      <audio ref={el} src={src} loop preload="auto" playsInline aria-hidden />
       <button
         type="button"
         className={`music${playing ? " is-on" : ""}`}
