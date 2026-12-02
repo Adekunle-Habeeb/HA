@@ -6,6 +6,12 @@ import Garland from "@/components/Garland";
 import { Divider } from "@/components/Botanical";
 import { Hourglass, Gazebo } from "@/components/Illustrations";
 import { SweetOverlay, LoveDivider, HeartMark } from "@/components/SweetOverlay";
+import Noor from "@/components/Noor";
+import LaceFrame from "@/components/LaceFrame";
+import Ambience from "@/components/Ambience";
+import FloatingActions from "@/components/FloatingActions";
+import LanternDuas from "@/components/LanternDuas";
+import ScratchCard from "@/components/ScratchCard";
 import { event } from "@/lib/event";
 
 /* ——— sweet extras you can freely edit (anything not in lib/event lives here) ——— */
@@ -40,7 +46,10 @@ export default function Home() {
     <main>
       <noscript><style>{`.reveal,.line{opacity:1!important;transform:none!important}.gate{display:none}`}</style></noscript>
       <Experience />
+      <Noor />
       <SweetOverlay />
+      <Ambience />
+      <FloatingActions />
 
       {/* 1 · Invitation */}
       <section className="stage">
@@ -78,8 +87,12 @@ export default function Home() {
           <p className="ar" lang="ar" dir="rtl">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
           <p className="en">“And of His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them; and He placed between you affection and mercy.”</p>
           <p className="ref">Surah Ar-Rūm · 30:21</p>
+          <LaceFrame />
         </Reveal>
       </section>
+
+      {/* 2b · Lantern duas */}
+      <LanternDuas />
 
       {/* 3 · The day + countdown */}
       <section className="day" id="day">
@@ -158,9 +171,17 @@ export default function Home() {
           <div className="gift-card">
             <HeartMark className="gift-heart" />
             <p>{giftNote}</p>
+            <LaceFrame />
           </div>
         </Reveal>
       </section>
+
+      {/* 7b · Scratch to reveal a blessing */}
+      <ScratchCard>
+        <p className="ar" lang="ar" dir="rtl">وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
+        <p className="en">“And He placed between you affection and mercy.”</p>
+        <p className="ref">Surah Ar-Rūm · 30:21</p>
+      </ScratchCard>
 
       <LoveDivider />
 
