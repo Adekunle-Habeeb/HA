@@ -36,10 +36,10 @@ const knows = [
 ];
 
 const reception = [
-  { icon: "🎶", title: "Entertainment", note: "Nasheeds, performances and joyful moments" },
-  { icon: "🍽️", title: "Food & Drinks", note: "A generous spread and refreshing drinks" },
-  { icon: "🎲", title: "Games", note: "Fun for every age, with little prizes" },
-  { icon: "📖", title: "Quran Galore", note: "Beautiful recitation to fill the day" },
+  { n: "01", icon: "🎶", title: "Entertainment", note: "Joyful moments from start to finish", bits: ["Nasheeds", "Performances", "Good company"], tone: "blush" },
+  { n: "02", icon: "🍽️", title: "Food & Drinks", note: "A generous spread, made with love", bits: ["Plenty to eat", "Cool drinks", "Sweet treats"], tone: "sage" },
+  { n: "03", icon: "🎲", title: "Games", note: "Fun for every age", bits: ["All ages", "Little prizes", "Lots of laughs"], tone: "gold" },
+  { n: "04", icon: "📖", title: "Quran Galore", note: "Beautiful recitation to fill the day", bits: ["Recitation", "Reflection", "Barakah"], tone: "forest" },
 ];
 
 const giftNote =
@@ -150,23 +150,27 @@ export default function Home() {
       </section>
 
       {/* 4b · The reception */}
-      <section className="recep" id="reception">
+      <section className="rx" id="reception">
         <Reveal>
           <span className="eyebrow">After the nikah</span>
           <h2 className="heading">The Reception</h2>
-          <p className="recep-sub">Stay, celebrate and enjoy the rest of the day with us.</p>
+          <p className="rx-sub">Stay, celebrate and enjoy the rest of the day with us.</p>
+          <p className="rx-hint" aria-hidden>Scroll</p>
         </Reveal>
-        <div className="recep-grid">
+        <div className="rx-stack">
           {reception.map((r, i) => (
-            <Reveal key={r.title} style={{ "--d": i * 0.25 } as React.CSSProperties} className="recep-card">
-              <span className="recep-icon" aria-hidden>{r.icon}</span>
+            <article key={r.title} className={`rx-card rx-${r.tone}`} style={{ "--i": i } as React.CSSProperties}>
+              <span className="rx-n" aria-hidden>{r.n}</span>
+              <span className="rx-icon" aria-hidden>{r.icon}</span>
               <h3>{r.title}</h3>
               <p>{r.note}</p>
-            </Reveal>
+              <ul className="rx-bits">
+                {r.bits.map((b) => (<li key={b}>{b}</li>))}
+              </ul>
+            </article>
           ))}
         </div>
       </section>
-
       {/* 5 · Directions */}
       <section className="panel" id="venue">
         <Reveal>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { copyText } from "@/lib/copy";
 import Hashtag from "@/components/Hashtag";
 
@@ -26,19 +26,25 @@ const wishes = [
 ];
 
 export default function GiftGame({ note, whatsapp }: { note: string; whatsapp: string }) {
-  const [opened, setOpened] = useState<BoxId[]>([]);
-  const [active, setActive] = useState<BoxId | null>(null);
+  const [open, setOpen] = useState<BoxId[]>([]);
+  const [seen, setSeen] = useState<BoxId[]>([]);
   const [wish, setWish] = useState(wishes[0]);
   const [copied, setCopied] = useState<string | null>(null);
-  const [burst, setBurst] = useState(0);
+  const [idx, setIdx] = useState(0);
+  const track = useRef<HTMLDivElement | null>(null);
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
 
-  const pick = (id: BoxId) => {
-    setActive(id);
-    setBurst((n) => n + 1);
-    if (id === "surprise") setWish(wishes[Math.floor(Math.random() * wishes.length)]);
-    setOpened((o) => (o.includes(id) ? o : [...o, id]));
+  const newWish = () => setWish(wishes[Math.floor(Math.random() * wishes.length)]);
+
+  const unwrap = (id: BoxId, i: number) => {
+    setOpen((o) => (o.includes(id) ? o : [...o, id]));
+    setSeen((s) => (s.includes(id) ? s : [...s, id]));
+    if (id === "surprise") newWish();
     navigator.vibrate?.(14);
+    cards.current[i]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   };
+
+  const wrapUp = (id: BoxId) => setOpen((o) => o.filter((x) => x !== id));
 
   const copy = async (n: string) => {
     if (await copyText(n)) {
@@ -47,97 +53,144 @@ export default function GiftGame({ note, whatsapp }: { note: string; whatsapp: s
     }
   };
 
-  const hearts = opened.length;
-  const complete = hearts === boxes.length;
+  const onScroll = () => {
+    const el = track.current;
+    if (!el || el.children.length < 2) return;
+    const a = el.children[0] as HTMLElement;
+    const b = el.children[1] as HTMLElement;
+    const step = b.offsetLeft - a.offsetLeft;
+    if (step > 0) setIdx(Math.max(0, Math.min(boxes.length - 1, Math.round(el.scrollLeft / step))));
+  };
+
+  const goTo = (i: number) =>
+    cards.current[i]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+  const count = seen.length;
+  const complete = count === boxes.length;
 
   return (
     <section className="gift" id="gifts">
       <span className="eyebrow">From our hearts</span>
       <h2 className="heading">Pick a gift box</h2>
       <p className="gift-intro">{note}</p>
+      <p className="gx-hint" aria-hidden>Swipe to browse · tap to unwrap</p>
 
-      <div className="gboxes" role="group" aria-label="Choose a gift box">
-        {boxes.map((b) => (
+      <div className="gx" ref={track} onScroll={onScroll}>
+        {boxes.map((b, i) => {
+          const isOpen = open.includes(b.id);
+          return (
+            <div
+              key={b.id}
+              ref={(el) => { cards.current[i] = el; }}
+              className={`gx-card gx-t-${b.id}${isOpen ? " open" : ""}`}
+              style={{ "--k": i } as React.CSSProperties}
+            >
+              <div className="gx-inner">
+                {/* front: the wrapped box */}
+                <button
+                  type="button"
+                  className="gx-face gx-front"
+                  onClick={() => unwrap(b.id, i)}
+                  aria-label={`Unwrap the ${b.label} box`}
+                  aria-hidden={isOpen}
+                  tabIndex={isOpen ? -1 : 0}
+                >
+                  <span className="gx-bow" aria-hidden />
+                  <span className="gx-emblem" aria-hidden>{b.icon}</span>
+                  <span className="gx-name">
+                    <b>{b.label}</b>
+                    <small>Tap to unwrap</small>
+                  </span>
+                </button>
+
+                {/* back: what's inside */}
+                <div className="gx-face gx-back" aria-hidden={!isOpen}>
+                  {isOpen && (
+                    <>
+                      <div className="gburst" aria-hidden>
+                        {Array.from({ length: 8 }).map((_, k) => (
+                          <span key={k} style={{ "--i": k } as React.CSSProperties}>♥</span>
+                        ))}
+                      </div>
+
+                      {b.id === "dua" && (
+                        <>
+                          <h3>The best gift costs nothing</h3>
+                          <p className="ar" lang="ar" dir="rtl">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+                          <p>Say this for us, and you have already given a lot.</p>
+                        </>
+                      )}
+
+                      {b.id === "item" && (
+                        <>
+                          <h3>Give anything you like</h3>
+                          <p>Whatever you give will be treasured. Tell us on WhatsApp so we can thank you properly.</p>
+                          <a className="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
+                            Tell us on WhatsApp
+                          </a>
+                        </>
+                      )}
+
+                      {b.id === "cash" && (
+                        <>
+                          <h3>Send a cash gift</h3>
+                          <p>Tap a number to copy it.</p>
+                          <ul className="accts">
+                            {accounts.map((a) => (
+                              <li key={a.number}>
+                                <b>{a.bank}</b>
+                                <span>{a.name}</span>
+                                <button type="button" className="acct-copy" onClick={() => copy(a.number)}>
+                                  {copied === a.number ? "Copied ✓" : a.number}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+
+                      {b.id === "surprise" && (
+                        <>
+                          <h3>A wish for you</h3>
+                          <p className="wish">“{wish}”</p>
+                          <button type="button" className="gx-again" onClick={newWish}>Another wish</button>
+                        </>
+                      )}
+
+                      <button type="button" className="gx-close" onClick={() => wrapUp(b.id)}>
+                        ↺ Wrap it up
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="gx-dots" role="group" aria-label="Gift boxes">
+        {boxes.map((b, i) => (
           <button
             key={b.id}
             type="button"
-            className={`gbox${opened.includes(b.id) ? " seen" : ""}${active === b.id ? " on" : ""}`}
-            onClick={() => pick(b.id)}
-            aria-pressed={active === b.id}
-          >
-            <span className="gbox-icon" aria-hidden>{b.icon}</span>
-            <span className="gbox-label">{b.label}</span>
-          </button>
+            className={`${i === idx ? "on" : ""}${seen.includes(b.id) ? " seen" : ""}`}
+            onClick={() => goTo(i)}
+            aria-label={`Go to ${b.label}`}
+          />
         ))}
       </div>
 
       <div className="gmeter" aria-live="polite">
         {boxes.map((b, i) => (
-          <span key={b.id} className={i < hearts ? "full" : ""} aria-hidden>♥</span>
+          <span key={b.id} className={i < count ? "full" : ""} aria-hidden>♥</span>
         ))}
         <p>
-          {hearts === 0 && "Tap a box to open it."}
-          {hearts > 0 && !complete && `${hearts} of ${boxes.length} boxes opened. Keep going.`}
+          {count === 0 && "Unwrap a box to begin."}
+          {count > 0 && !complete && `${count} of ${boxes.length} boxes unwrapped. Keep going.`}
           {complete && "🏅 Gift Giver badge unlocked. Jazakumullahu khayran!"}
         </p>
       </div>
-
-      {active && (
-        <div className="greveal" key={burst}>
-          <div className="gburst" aria-hidden>
-            {Array.from({ length: 8 }).map((_, i) => (
-              <span key={i} style={{ "--i": i } as React.CSSProperties}>♥</span>
-            ))}
-          </div>
-
-          {active === "dua" && (
-            <>
-              <h3>The best gift costs nothing</h3>
-              <p className="ar" lang="ar" dir="rtl">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
-              <p>Say this for us, and you have already given a lot.</p>
-            </>
-          )}
-
-          {active === "item" && (
-            <>
-              <h3>Give anything you like</h3>
-              <p>
-                Whatever you give will be treasured. Let us know on WhatsApp so we can say thank you
-                properly.
-              </p>
-              <a className="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
-                Tell us on WhatsApp
-              </a>
-            </>
-          )}
-
-          {active === "cash" && (
-            <>
-              <h3>Send a cash gift</h3>
-              <p>Tap a number to copy it.</p>
-              <ul className="accts">
-                {accounts.map((a) => (
-                  <li key={a.number}>
-                    <b>{a.bank}</b>
-                    <span>{a.name}</span>
-                    <button type="button" className="acct-copy" onClick={() => copy(a.number)}>
-                      {copied === a.number ? "Copied ✓" : a.number}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-
-          {active === "surprise" && (
-            <>
-              <h3>A wish for you</h3>
-              <p className="wish">“{wish}”</p>
-              <p>Tap the box again for another.</p>
-            </>
-          )}
-        </div>
-      )}
 
       <div className="gift-tag">
         <p>Share your moments with</p>
