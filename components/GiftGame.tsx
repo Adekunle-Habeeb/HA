@@ -25,6 +25,17 @@ const wishes = [
   "May your table never be empty and your hearts never be heavy.",
 ];
 
+const giftIdeas = [
+  "🍳 Kitchen utensils",
+  "🏠 Home décor",
+  "🛏️ Bedding & linens",
+  "🍽️ Dinnerware & cookware",
+  "🔌 Small appliances",
+  "📖 Qurans & prayer mats",
+];
+
+const group = (n: string) => `${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}`;
+
 export default function GiftGame({ note, whatsapp }: { note: string; whatsapp: string }) {
   const [open, setOpen] = useState<BoxId[]>([]);
   const [seen, setSeen] = useState<BoxId[]>([]);
@@ -49,7 +60,8 @@ export default function GiftGame({ note, whatsapp }: { note: string; whatsapp: s
   const copy = async (n: string) => {
     if (await copyText(n)) {
       setCopied(n);
-      setTimeout(() => setCopied(null), 1800);
+      navigator.vibrate?.(18);
+      setTimeout(() => setCopied(null), 2000);
     }
   };
 
@@ -124,7 +136,10 @@ export default function GiftGame({ note, whatsapp }: { note: string; whatsapp: s
                       {b.id === "item" && (
                         <>
                           <h3>Give anything you like</h3>
-                          <p>Whatever you give will be treasured. Tell us on WhatsApp so we can thank you properly.</p>
+                          <p>Whatever you give will be treasured. A few ideas:</p>
+                          <ul className="ideas">
+                            {giftIdeas.map((g) => (<li key={g}>{g}</li>))}
+                          </ul>
                           <a className="btn" href={whatsapp} target="_blank" rel="noopener noreferrer">
                             Tell us on WhatsApp
                           </a>
@@ -133,19 +148,39 @@ export default function GiftGame({ note, whatsapp }: { note: string; whatsapp: s
 
                       {b.id === "cash" && (
                         <>
-                          <h3>Send a cash gift</h3>
-                          <p>Tap a number to copy it.</p>
+                          <span className="cash-eyebrow">A cash gift</span>
+                          <h3>Send with love</h3>
                           <ul className="accts">
-                            {accounts.map((a) => (
+                            {accounts.map((a, n) => (
                               <li key={a.number}>
-                                <b>{a.bank}</b>
-                                <span>{a.name}</span>
-                                <button type="button" className="acct-copy" onClick={() => copy(a.number)}>
-                                  {copied === a.number ? "Copied ✓" : a.number}
+                                <button
+                                  type="button"
+                                  className={`bank bank-${n}${copied === a.number ? " copied" : ""}`}
+                                  onClick={() => copy(a.number)}
+                                  aria-label={`Copy ${a.bank} account number ${a.number}`}
+                                >
+                                  <span className="bank-top">
+                                    <span className="bank-brand">
+                                      <i className="bank-logo" aria-hidden>{a.bank[0]}</i>
+                                      <b>{a.bank}</b>
+                                    </span>
+                                    <svg className="bank-wave" viewBox="0 0 24 24" aria-hidden>
+                                      <path d="M8 7c2.500 3 2.500 7 0 10M12 5c3.800 4.200 3.800 9.800 0 14M16 3c5 5.500 5 12.500 0 18" />
+                                    </svg>
+                                  </span>
+                                  <span className="bank-num">{group(a.number)}</span>
+                                  <span className="bank-bot">
+                                    <span className="bank-name">
+                                      <small>Account name</small>
+                                      {a.name}
+                                    </span>
+                                    <em aria-live="polite">{copied === a.number ? "Copied ✓" : "Copy"}</em>
+                                  </span>
                                 </button>
                               </li>
                             ))}
                           </ul>
+                          <p className="cash-note">Tap a card to copy, then paste it in your banking app.</p>
                         </>
                       )}
 
