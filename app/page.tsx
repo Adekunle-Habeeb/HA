@@ -12,31 +12,45 @@ import Ambience from "@/components/Ambience";
 import FloatingActions from "@/components/FloatingActions";
 import AmeenGarden from "@/components/AmeenGarden";
 import ScratchCard from "@/components/ScratchCard";
+import GiftGame from "@/components/GiftGame";
+import Hashtag from "@/components/Hashtag";
 import { event } from "@/lib/event";
 
+/* ——— program (edit the times to match your plan) ——— */
 const schedule = [
-  { time: "1:30 PM", icon: "💐", title: "Guests are welcomed", note: "Roses, ribbon and a warm salaam at the gate" },
-  { time: "2:30 PM", icon: "✍️", title: "Nikah ceremony", note: "The moment two hearts say yes, together" },
-  { time: "3:30 PM", icon: "🤲", title: "Duas & blessings", note: "Barakallahu lakuma… whispered for the couple" },
-  { time: "5:00 PM", icon: "🍽️", title: "Waleemah dinner", note: "A feast cooked with love — please, second helpings" },
-  { time: "8:00 PM", icon: "🤍", title: "Farewell & dua", note: "Leave with a full heart and a sweet memory" },
+  { time: "11:00 AM", icon: "🤲", title: "Opening dua", note: "We begin in the name of Allah" },
+  { time: "11:10 AM", icon: "📖", title: "Reading from the Quran", note: "Verses to open our hearts" },
+  { time: "11:30 AM", icon: "👨‍👩‍👧‍👦", title: "Introduction of families", note: "Two families, one joyful table" },
+  { time: "12:00 PM", icon: "💍", title: "Arrival of the couple", note: "The moment everyone has waited for" },
+  { time: "12:30 PM", icon: "🎙️", title: "Lecture", note: "Words of wisdom for a blessed home" },
+  { time: "1:15 PM", icon: "💌", title: "Admonition to the couple", note: "Gentle advice from those who love you" },
+  { time: "1:45 PM", icon: "🎁", title: "Gifts", note: "Presenting our love and best wishes" },
+  { time: "2:30 PM", icon: "🎉", title: "Reception", note: "Food, fun and good company" },
 ];
 
 const knows = [
+  "⏰ Program starts promptly at 11:00 AM",
   "🅿️ Ample parking on site",
   "👨‍👩‍👧 Little ones are most welcome",
   "🕌 Separate prayer space available",
-  "🥗 Wholly halal — sweets for every sweet tooth",
+];
+
+const reception = [
+  { icon: "🎶", title: "Entertainment", note: "Nasheeds, performances and joyful moments" },
+  { icon: "🍽️", title: "Food & Drinks", note: "A generous spread and refreshing drinks" },
+  { icon: "🎲", title: "Games", note: "Fun for every age, with little prizes" },
+  { icon: "📖", title: "Quran Galore", note: "Beautiful recitation to fill the day" },
 ];
 
 const giftNote =
-  "Your presence and duas are the greatest gift of all. If, however, you would like to honour the occasion, a small contribution towards our new home together would be treasured.";
+  "Your presence and duas are the greatest gift of all. If you would still like to honour us, choose a box below and give in whatever way feels right to you.";
 
 const d = (n: number) => ({ "--d": n * 0.22 }) as React.CSSProperties;
 const intl = (p: string) => `234${p.slice(1)}`;
+const tag = "#AREMISI26";
 const wa = (p: string) =>
-  `https://wa.me/${intl(p)}?text=${encodeURIComponent(`Assalamu alaikum, I’m confirming my attendance at the Waleematun Nikaah of ${event.bride} & ${event.groom}.`)}`;
-const tag = `#${(event.bride + event.groom).replace(/\s+/g, "")}`;
+  `https://wa.me/${intl(p)}?text=${encodeURIComponent(`Assalamu alaikum, I’m confirming my attendance at the Waleematun Nikaah of ${event.bride} & ${event.groom}. ${tag}`)}`;
+const giftWa = `https://wa.me/${intl(event.rsvp[0].phone)}?text=${encodeURIComponent(`Assalamu alaikum, I would like to send a gift to ${event.bride} & ${event.groom}. ${tag}`)}`;
 const [dd, mm, yyyy] = event.dateLabel.split(" ");
 const embed = `https://maps.google.com/maps?q=${encodeURIComponent(`${event.venue}, ${event.address}`)}&z=16&output=embed`;
 
@@ -75,6 +89,9 @@ export default function Home() {
             <p className="date">{event.dateLabel}</p>
             <p className="time">{event.timeLabel}</p>
           </div>
+          <div className="tag-hero line" style={d(6.6)}>
+            <Hashtag tag={tag} />
+          </div>
         </div>
         <a className="cue line" style={d(7)} href="#day" aria-label="Scroll down">Scroll</a>
       </section>
@@ -99,6 +116,7 @@ export default function Home() {
             <div><b>{mm}</b><i>{yyyy}</i></div>
           </div>
           <p className="day-time">{event.timeLabel}</p>
+          <p className="day-tag">{tag}</p>
         </Reveal>
         <Reveal className="day-count">
           <Hourglass />
@@ -115,7 +133,7 @@ export default function Home() {
         </Reveal>
         <ol className="steps">
           {schedule.map((s, i) => (
-            <Reveal key={s.title} style={{ "--d": i * 0.35 } as React.CSSProperties}>
+            <Reveal key={s.title} style={{ "--d": i * 0.2 } as React.CSSProperties}>
               <li className="step">
                 <span className="step-time">{s.time}</span>
                 <span className="step-heart" aria-hidden><HeartMark /><b>{s.icon}</b></span>
@@ -129,6 +147,24 @@ export default function Home() {
             {knows.map((k) => (<span className="chip" key={k}>{k}</span>))}
           </div>
         </Reveal>
+      </section>
+
+      {/* 4b · The reception */}
+      <section className="recep" id="reception">
+        <Reveal>
+          <span className="eyebrow">After the nikah</span>
+          <h2 className="heading">The Reception</h2>
+          <p className="recep-sub">Stay, celebrate and enjoy the rest of the day with us.</p>
+        </Reveal>
+        <div className="recep-grid">
+          {reception.map((r, i) => (
+            <Reveal key={r.title} style={{ "--d": i * 0.25 } as React.CSSProperties} className="recep-card">
+              <span className="recep-icon" aria-hidden>{r.icon}</span>
+              <h3>{r.title}</h3>
+              <p>{r.note}</p>
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       {/* 5 · Directions */}
@@ -160,17 +196,8 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* 7 · From our hearts */}
-      <section className="gift">
-        <Reveal>
-          <span className="eyebrow">From our hearts</span>
-          <div className="gift-card">
-            <HeartMark className="gift-heart" />
-            <p>{giftNote}</p>
-            <LaceFrame />
-          </div>
-        </Reveal>
-      </section>
+      {/* 7 · From our hearts (gift game) */}
+      <GiftGame note={giftNote} whatsapp={giftWa} />
 
       {/* 8 · Say Ameen */}
       <AmeenGarden />
@@ -185,7 +212,7 @@ export default function Home() {
 
       <LoveDivider />
 
-      {/* 10 · RSVP (compact) */}
+      {/* 10 · RSVP */}
       <section className="rs" id="rsvp">
         <Reveal className="rs-head">
           <span className="eyebrow">Kindly respond</span>
@@ -207,6 +234,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <p className="rs-tag">{tag}</p>
         </Reveal>
       </section>
 
@@ -216,12 +244,13 @@ export default function Home() {
         <p>We look forward to celebrating with you.</p>
         <p className="sig">{event.bride} &amp; {event.groom}</p>
         <p className="dua">Barakallahu lakuma wa baraka ‘alaikuma</p>
-        <p className="hashtag">{tag}</p>
+        <div className="fin-tag"><Hashtag tag={tag} /></div>
       </footer>
 
       <nav className="dock" aria-label="Quick actions">
         <a href={event.mapsUrl} target="_blank" rel="noopener noreferrer">Directions</a>
         <a href="#schedule">The day</a>
+        <a href="#gifts">Gifts</a>
         <a href="#rsvp">RSVP</a>
       </nav>
     </main>
